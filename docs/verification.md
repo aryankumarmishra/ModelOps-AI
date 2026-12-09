@@ -7,7 +7,7 @@
 | Reproducibility | DVC validation and benchmark ran, generated a lockfile, and recorded three MLflow experiments. |
 | PostgreSQL and MLflow | Ran the frontend and API against a PostgreSQL container and a standalone MLflow tracking server with persistent artifact storage. |
 | End-to-end lifecycle | Uploaded and versioned a CSV, trained three estimators, promoted a registered candidate, served both inference formats, measured drift, retrained, promoted v6, verified cooldown, and rolled back to v1. |
-| Drift stress test | A controlled shift on actual holdout observations flagged all numerical features as drifted across 73 labeled requests. Evidently also returned observed performance and quality data. |
+| Drift stress test | A controlled shift on actual holdout observations flagged all numerical features as drifted across 73 labeled predictions. Evidently also returned observed performance and quality data. |
 | Browser | Verified all ten pages at desktop and mobile sizes, including upload, interactive charts, model comparison, advanced training, promotion, rollback, inference, theme switching, and Swagger. |
 | Containers | Compose configuration validated and the Docker frontend stage built. The workspace disk filled during Debian package installation in the runtime image. The full image and Compose smoke test remain unverified. |
 | GitHub | The connected integration returned HTTP 403 for repository creation. The source is packaged from the local Git repository. |
