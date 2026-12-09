@@ -1,0 +1,42 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python -m scripts.validate_dataset
+    deps:
+    - path: backend/modelops/datasets.py
+      hash: md5
+      md5: d8356e9d239c9bc0aee4695742a4fb58
+      size: 8279
+    - path: data/breast-cancer-wisconsin.csv
+      hash: md5
+      md5: 0d1690bbd5734538a9c8b3b1dc902760
+      size: 124869
+    - path: scripts/validate_dataset.py
+      hash: md5
+      md5: 80af0466b3eb19933dc7016d16d84e6b
+      size: 401
+  benchmark:
+    cmd: python -m scripts.benchmark
+    deps:
+    - path: backend/modelops
+      hash: md5
+      md5: 4af743505c4f905d54f27dc6364354d4.dir
+      size: 61458
+      nfiles: 8
+    - path: data/breast-cancer-wisconsin.csv
+      hash: md5
+      md5: 0d1690bbd5734538a9c8b3b1dc902760
+      size: 124869
+    - path: requirements.txt
+      hash: md5
+      md5: b4224fb9853296bb496bfd5821b02890
+      size: 11225
+    - path: scripts/benchmark.py
+      hash: md5
+      md5: 92e1fed8d58e5551308d2b654f08a333
+      size: 1372
+    outs:
+    - path: benchmark.local.json
+      hash: md5
+      md5: 39f42742ad61e9762d15cf2a5c0e1a6d
+      size: 2062

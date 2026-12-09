@@ -34,7 +34,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check backend scripts tests
       - run: python -m pytest -q
-      - run: dvc repro
+      - run: python -m scripts.validate_dataset && dvc repro
       - run: npm ci && npm run build
         working-directory: frontend
       - uses: actions/upload-artifact@v4

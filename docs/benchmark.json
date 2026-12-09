@@ -1,0 +1,75 @@
+{
+  "dataset": "breast-cancer-wisconsin.csv",
+  "dataset_rows": 569,
+  "training_rows": 451,
+  "holdout_rows": 118,
+  "dataset_sha256": "7e115a871fc47b0002ff74842ddb6b61b08baf51b137f171c34af4d053c0b081",
+  "source_commit": "31bcfaed24e97cb3fafa446de155281ec428fdb6",
+  "selected": "logistic",
+  "approved": true,
+  "runs": [
+    {
+      "algorithm": "xgboost",
+      "metrics": {
+        "accuracy": 0.9491525423728814,
+        "precision": 0.9538690476190477,
+        "recall": 0.9443473193473193,
+        "f1": 0.9479411764705883,
+        "roc_auc": 0.9874708624708626,
+        "duration_seconds": 0.5542007500000636,
+        "cv_f1": 0.9636800848098396
+      },
+      "params": {
+        "algorithm": "xgboost",
+        "seed": "42",
+        "cv_folds": "3",
+        "train_rows": "451",
+        "holdout_rows": "118",
+        "target": "diagnosis",
+        "classifier__max_depth": "2"
+      }
+    },
+    {
+      "algorithm": "forest",
+      "metrics": {
+        "accuracy": 0.923728813559322,
+        "precision": 0.9259094942324756,
+        "recall": 0.9195804195804196,
+        "f1": 0.9221122112211222,
+        "roc_auc": 0.9784382284382285,
+        "duration_seconds": 2.905829234000066,
+        "cv_f1": 0.961197119267602
+      },
+      "params": {
+        "algorithm": "forest",
+        "seed": "42",
+        "cv_folds": "3",
+        "train_rows": "451",
+        "holdout_rows": "118",
+        "target": "diagnosis",
+        "classifier__max_depth": "8"
+      }
+    },
+    {
+      "algorithm": "logistic",
+      "metrics": {
+        "accuracy": 0.9830508474576272,
+        "precision": 0.9852941176470589,
+        "recall": 0.9807692307692308,
+        "f1": 0.9827333918642083,
+        "roc_auc": 0.9932983682983683,
+        "duration_seconds": 0.34556282800008375,
+        "cv_f1": 0.9780255400711617
+      },
+      "params": {
+        "algorithm": "logistic",
+        "seed": "42",
+        "cv_folds": "3",
+        "train_rows": "451",
+        "holdout_rows": "118",
+        "target": "diagnosis",
+        "classifier__C": "1.0"
+      }
+    }
+  ]
+}
