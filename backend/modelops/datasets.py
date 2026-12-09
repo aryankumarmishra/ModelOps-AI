@@ -60,7 +60,7 @@ def inspect_csv(content, target):
         series = frame[name]
         if series.isna().all():
             raise DataError(f"Feature '{name}' is entirely missing.")
-        if pd.api.types.is_numeric_dtype(series):
+        if pd.api.types.is_numeric_dtype(series) and not pd.api.types.is_bool_dtype(series):
             numeric = series.dropna().to_numpy(dtype=float)
             if not np.isfinite(numeric).all() or np.abs(numeric).max() > 1e18:
                 raise DataError(f"Feature '{name}' contains unsupported numeric values.")
@@ -68,6 +68,7 @@ def inspect_csv(content, target):
         else:
             if series.nunique() > 200:
                 raise DataError(f"Feature '{name}' has over 200 categories. Remove identifiers or encode the feature.")
+            frame[name] = series.map(lambda value: str(value) if pd.notna(value) else np.nan)
             kinds[name] = "category"
     labels = frame[target].astype(str).value_counts()
     if not 2 <= len(labels) <= TARGET_LIMIT or labels.min() < 12:

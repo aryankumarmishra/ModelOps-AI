@@ -83,10 +83,11 @@ def scenario(client):
     report = request(client, "GET", "/api/monitoring/drift")
     assert report["state"] == "warning" and report["drift_share"] > .75 and report["performance"]["labeled_rows"] == len(ref) + 1, report
     assert report["quality"]["current"] and report["features"][0]["distribution"], report
+    assert report["performance_degraded"], report
     print(f"Evidently drift {report['drift_share']:.0%}, labeled rows {report['performance']['labeled_rows']}", flush=True)
     policy = request(client, "GET", "/api/monitoring/settings")
-    policy.update(auto_retrain=True, retrain_dataset=dataset["id"], cooldown_minutes=5)
-    request(client, "PUT", "/api/monitoring/settings", json=policy)
+    request(client, "PUT", "/api/monitoring/settings",
+            json={**policy, "auto_retrain": True, "retrain_dataset": dataset["id"], "cooldown_minutes": 2})
     try:
         job_list = wait(client, "/api/jobs", lambda values: any(
             item["reason"] == "drift" and item["created"] > job["created"] for item in values
@@ -99,7 +100,6 @@ def scenario(client):
         assert cooldown.status_code == 422 and "cooldown" in cooldown.text
         print(f"Drift retraining promoted v{current['version']}; cooldown verified", flush=True)
     finally:
-        policy.update(auto_retrain=False)
         request(client, "PUT", "/api/monitoring/settings", json=policy)
     rolled = request(client, "POST", f"/api/models/{initial['id']}/rollback")
     assert rolled["id"] == initial["id"]

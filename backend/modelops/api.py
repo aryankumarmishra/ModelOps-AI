@@ -1,3 +1,4 @@
+import hashlib
 import hmac
 import logging
 import os
@@ -38,6 +39,13 @@ async def lifespan(_app):
         raise RuntimeError("A public instance needs a MODELOPS_API_KEY of at least 24 characters.")
     store.configure_logs()
     store.initialize()
+    if GUEST:
+        content = (ROOT / "data" / "breast-cancer-wisconsin.csv").read_bytes()
+        sha = hashlib.sha256(content).hexdigest()
+        with store.engine.connect() as connection:
+            stored = connection.execute(select(store.datasets.c.payload)).scalars()
+            if any(row["sha256"] != sha or row["target"] != "diagnosis" for row in stored):
+                raise RuntimeError("Guest mode requires a fresh workspace containing only the public sample.")
     yield
 
 

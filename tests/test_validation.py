@@ -51,3 +51,11 @@ def test_inference_accepts_missing_and_unknown_categories():
         frame_for([{"other": 1}], schema)
     with pytest.raises(ValueError, match="finite number"):
         frame_for([{"mass": float("inf")}], schema)
+
+
+def test_boolean_features_are_serializable_as_categories():
+    frame, schema, _ = inspect_csv(SAMPLE, "diagnosis")
+    frame["indicator"] = frame["mean radius"] > 14
+    parsed, kinds, _ = inspect_csv(frame.to_csv(index=False).encode(), "diagnosis")
+    assert kinds["indicator"] == "category"
+    assert set(parsed["indicator"]) == {"True", "False"}

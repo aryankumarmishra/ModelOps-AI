@@ -283,7 +283,8 @@ export function Monitoring({access, overview}: {access: Access; overview?: Overv
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const report = reports.data
-  const selected = report?.features.find(item => field === item.name) ?? report?.features[0]
+  const featureKey = (item: Drift['features'][number]) => `${item.prediction ? 'prediction' : 'feature'}/${item.name}`
+  const selected = report?.features.find(item => field === featureKey(item)) ?? report?.features[0]
   const requests = overview?.request_metrics
   const history = jobs.data?.filter(job => ['retrain','drift'].includes(job.reason)) ?? []
   useEffect(() => {if (policy.data) setForm(policy.data)}, [policy.data])
@@ -320,8 +321,8 @@ export function Monitoring({access, overview}: {access: Access; overview?: Overv
     {reports.error && <Failure message={reports.error} retry={reports.refresh}/>}
     <div className="dashboard-grid monitoring-grid">
       <Card><CardHeader title="Feature distributions" detail="Evidently compares production telemetry against holdout features."
-        right={report?.features.length ? <select className="small-select" value={selected?.name} aria-label="Select feature distribution" onChange={e => setField(e.target.value)}>
-          {report.features.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}</select> : undefined}/>
+        right={report?.features.length ? <select className="small-select" value={selected && featureKey(selected)} aria-label="Select feature distribution" onChange={e => setField(e.target.value)}>
+          {report.features.map(item => <option key={featureKey(item)} value={featureKey(item)}>{item.name}</option>)}</select> : undefined}/>
         {!report && !reports.error ? <Loading/> : report?.features.length ? <><Distribution field={selected}/>
           <div className="legend"><span><i style={{background:'#9683fc'}}/>Reference</span><span><i style={{background:'#42d6ed'}}/>Current window</span></div>
           <div className="form-body"><Fact label="Reference rows" value={report.reference_rows}/><Fact label="Missing values in current window"
@@ -355,7 +356,7 @@ export function Monitoring({access, overview}: {access: Access; overview?: Overv
     </div>
     {!!report?.features.length && <Card><CardHeader title="Feature drift and quality"/><div className="table-wrap"><table>
       <thead><tr><th>Feature</th><th>Test</th><th>Score</th><th>Current missing</th><th>Reference missing</th><th>Status</th></tr></thead>
-      <tbody>{report.features.map(item => <tr key={item.name}><td><button className="text-button" onClick={() => setField(item.name)}>{item.name}</button></td>
+      <tbody>{report.features.map(item => <tr key={featureKey(item)}><td><button className="text-button" onClick={() => setField(featureKey(item))}>{item.name}</button></td>
         <td>{item.method ?? '—'}</td><td>{item.score?.toPrecision(3) ?? '—'}</td><td>{pct(item.missing_current)}</td>
         <td>{pct(item.missing_reference)}</td><td><Badge tone={item.drifted == null ? 'neutral' : item.drifted ? 'amber' : 'green'}>
           {item.drifted == null ? 'Insufficient values' : item.drifted ? 'Drifted' : 'Stable'}</Badge></td></tr>)}</tbody></table></div></Card>}
