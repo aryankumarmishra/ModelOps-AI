@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 BASE = os.getenv("MODELOPS_BASE_URL", "http://127.0.0.1:3000").rstrip("/")
@@ -37,13 +37,16 @@ def main():
     for _ in range(90):
         try:
             status = call("/health")
-            assert status["status"] == "operational"
-            production = call("/api/overview")["production"]
+            production = call("/api/overview")["production"] if status["status"] == "operational" else None
+        except HTTPError as exc:
+            if exc.code not in {502, 503, 504}:
+                raise
+        except (URLError, TimeoutError):
+            pass
+        else:
             if production:
                 prediction_smoke(production)
                 return
-        except (ConnectionError, HTTPError):
-            pass
         time.sleep(2)
     raise SystemExit("No production model became ready.")
 
