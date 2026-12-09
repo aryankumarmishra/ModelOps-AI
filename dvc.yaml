@@ -1,0 +1,17 @@
+stages:
+  validate:
+    cmd: python -m scripts.validate_dataset
+    deps:
+      - data/breast-cancer-wisconsin.csv
+      - scripts/validate_dataset.py
+      - backend/modelops/datasets.py
+  benchmark:
+    cmd: python -m scripts.benchmark
+    deps:
+      - data/breast-cancer-wisconsin.csv
+      - backend/modelops
+      - scripts/benchmark.py
+      - requirements.txt
+    metrics:
+      - benchmark.local.json:
+          cache: false

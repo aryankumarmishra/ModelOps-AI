@@ -1,0 +1,81 @@
+name: modelops-ai
+x-backend: &backend
+  image: modelops-ai:local
+  build:
+    context: .
+    target: runtime
+    args:
+      GIT_SHA: ${MODELOPS_GIT_SHA:-}
+  environment:
+    DATABASE_URL: postgresql://modelops:${POSTGRES_PASSWORD:-modelops-dev}@postgres:5432/modelops
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    MODELOPS_API_KEY: ${MODELOPS_API_KEY:-}
+    MODELOPS_VIEWER_KEY: ${MODELOPS_VIEWER_KEY:-}
+    MODELOPS_MIN_F1: ${MODELOPS_MIN_F1:-0.85}
+    MODELOPS_BOOTSTRAP: ${MODELOPS_BOOTSTRAP:-1}
+    MODELOPS_GITHUB_REPOSITORY: ${MODELOPS_GITHUB_REPOSITORY:-}
+  volumes:
+    - workspace:/var/lib/modelops
+  depends_on:
+    postgres:
+      condition: service_healthy
+    mlflow:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16.9-bookworm
+    environment:
+      POSTGRES_USER: modelops
+      POSTGRES_DB: modelops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-modelops-dev}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U modelops -d modelops"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  mlflow:
+    image: modelops-ai:local
+    command:
+      - sh
+      - -c
+      - exec mlflow server --host 0.0.0.0 --port 5000 --workers 1 --backend-store-uri "$$DATABASE_URL" --serve-artifacts --artifacts-destination /var/lib/mlflow
+    environment:
+      DATABASE_URL: postgresql://modelops:${POSTGRES_PASSWORD:-modelops-dev}@postgres:5432/modelops
+    volumes:
+      - mlflow:/var/lib/mlflow
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+  api:
+    <<: *backend
+    command: ["python", "-m", "backend.modelops.api"]
+    ports:
+      - "127.0.0.1:${MODELOPS_PORT:-3000}:3000"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health',timeout=5)"]
+      interval: 6s
+      timeout: 6s
+      retries: 20
+  worker:
+    <<: *backend
+    command: ["python", "-m", "backend.modelops.worker"]
+    cpus: 2
+    mem_limit: 2g
+
+volumes:
+  workspace:
+  db:
+  mlflow:

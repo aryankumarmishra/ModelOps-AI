@@ -1,0 +1,15 @@
+fastapi==0.115.12
+uvicorn==0.34.3
+python-multipart==0.0.20
+sqlalchemy==2.0.41
+psycopg2-binary==2.9.10
+scikit-learn==1.6.1
+xgboost-cpu==2.1.4
+pandas==2.2.3
+numpy==1.26.4
+mlflow==2.22.0
+dvc==3.59.1
+evidently==0.6.7
+filelock==3.18.0
+httpx==0.28.1
+pathspec==0.12.1

@@ -1,0 +1,14 @@
+.env
+.env.local
+.venv/
+.runtime/
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local
+benchmark.local.json
